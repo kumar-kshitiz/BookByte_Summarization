@@ -3,8 +3,8 @@ import { useState } from 'react';
 import './App.css';
 
 
-function Auth() {
-  const [isLogin, setIsLogin] = useState(true);
+function Auth({ isLogin: defaultIsLogin = true }){
+  const [isLogin, setIsLogin] = useState(defaultIsLogin);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");

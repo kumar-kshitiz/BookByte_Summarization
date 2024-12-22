@@ -10,7 +10,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} /> 
-        <Route path="auth" element={<Auth />} />
+        <Route path="signup" element={<Auth isLogin={false} />} />
+        <Route path="login" element={<Auth isLogin={true} />} />
       </Routes>
     </BrowserRouter>
   );
