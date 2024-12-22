@@ -1,31 +1,58 @@
 import { useState } from 'react';
-
 import './App.css';
-
 
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
+  const [username, setName] = useState("");
+  const [message, setMessage] = useState(""); // For displaying messages
 
   const toggleAuthMode = () => {
     setIsLogin(!isLogin);
     setEmail("");
     setPassword("");
     setName("");
+    setMessage("");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const url = isLogin ? "http://localhost:5000/login" : "http://localhost:5000/signup";
+    const payload = isLogin
+      ? { email, password }
+      : { username, email, password };
+
+    console.log("Payload sent to backend:", payload);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      if (response.ok && data.redirectUrl) {
+        window.location.href = data.redirectUrl; // Redirect to the provided URL
+      } else {
+        throw new Error(data.error || "Something went wrong");
+      }
+    } catch (err) {
+      console.error(err.message);
+    }
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-800 to-slate-900">
-      
       <nav className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center">
               <span className="text-2xl font-bold text-white font-roboto">📚 BookByte</span>
             </div>
-            <div className="text-2l font-bold text-white font-roboto" > <a href='/'>Home</a></div>
+            <div className="text-2l font-bold text-white font-roboto">
+              <a href="/">Home</a>
+            </div>
           </div>
         </div>
       </nav>
@@ -36,14 +63,20 @@ function Auth() {
             {isLogin ? "Welcome Back" : "Create an Account"}
           </h1>
 
-          <form className="space-y-6">
+          {message && (
+            <p className={`text-center font-bold ${message.startsWith("Error") ? "text-red-500" : "text-green-500"}`}>
+              {message}
+            </p>
+          )}
+
+          <form className="space-y-6" onSubmit={handleSubmit}>
             {!isLogin && (
               <input
                 type="text"
                 name="name"
                 placeholder="Full Name"
                 className="w-full p-4 bg-slate-900 border border-slate-700 rounded-lg text-white placeholder-slate-400"
-                value={name}
+                value={username}
                 onChange={(e) => setName(e.target.value)}
               />
             )}
